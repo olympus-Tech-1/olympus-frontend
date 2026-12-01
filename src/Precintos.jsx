@@ -88,7 +88,8 @@ export default function Precintos({ toast }) {
     if (antesToken && antesToken !== it.token) body.antes_token = antesToken;
     if (infSel && infSel.informe) body.informe = infSel.informe; // queda en el registro de grabados (para facturar)
     const r = await api(`/api/precintos/tags/${it.tag_id}/estado`, { method: 'POST', body: JSON.stringify(body) });
-    setItems((xs) => (xs || []).map((x) => (x.tag_id === it.tag_id ? { ...x, estado: r.estado } : x)));
+    // el servidor borra el UHF si el chip NFC cambió: la lista toma el EPC que quedó
+    setItems((xs) => (xs || []).map((x) => (x.tag_id === it.tag_id ? { ...x, estado: r.estado, ...(r.epc !== undefined ? { epc: r.epc } : {}) } : x)));
     if (r.liberadas && r.liberadas.length) loadItems(infSel);
     loadInformes();
     return r;
