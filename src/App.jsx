@@ -342,13 +342,13 @@ function ResumenPublico({ token }) {
       <div className="tag-resumen-top">
         <Band status={r.estado} h={38} />
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div className="tag-resumen-et">Nº de serie</div>
+          <div className="tag-resumen-et">{r.piezas ? `Equipo · ${r.piezas} piezas` : 'Nº de serie'}</div>
           <div className="tag-resumen-serie">{r.code}</div>
         </div>
         <Pill status={r.estado} />
       </div>
       <div className="tag-resumen-datos">
-        <div><span>Presión</span><b>{r.presion || '—'}</b></div>
+        {!r.piezas && <div><span>Presión</span><b>{r.presion || '—'}</b></div>}
         <div><span>Vence</span><b>{mesAnio(r.vence)}</b></div>
       </div>
     </div>
@@ -457,7 +457,7 @@ function PiezaInfo({ data }) {
             {a.type} · {a.client}{a.ibm ? ` · IBM ${a.ibm}` : ''}
           </div>
           <div style={{ font: '700 17px "Oswald", sans-serif', color: 'var(--t-EAF0F3)', margin: '3px 0 2px' }}>{a.name}</div>
-          <div style={{ font: '400 11.5px "IBM Plex Mono", monospace', color: 'var(--t-8B98A5)', marginBottom: 7 }}>Nº {a.code}</div>
+          <div style={{ font: '400 11.5px "IBM Plex Mono", monospace', color: 'var(--t-8B98A5)', marginBottom: 7 }}>{data.componentes?.length ? 'Equipo' : 'Nº'} {a.code}</div>
           <Pill status={data.status} />
         </div>
       </div>
@@ -470,7 +470,8 @@ function PiezaInfo({ data }) {
           </div>
         </div>
       )}
-      <div style={{ font: '600 11px "IBM Plex Mono", monospace', color: 'var(--t-7A8792)', letterSpacing: '.5px', margin: '16px 0 4px' }}>CERTIFICADOS</div>
+      {data.componentes?.length > 0 && <PiezasEquipo piezas={data.componentes} />}
+      <div style={{ font: '600 11px "IBM Plex Mono", monospace', color: 'var(--t-7A8792)', letterSpacing: '.5px', margin: '16px 0 4px' }}>{data.componentes?.length ? 'INSPECCIÓN DEL EQUIPO' : 'CERTIFICADOS'}</div>
       {data.certificates.length ? (
         <div>
           {data.certificates.map((c, i) => <CertRow key={c.id || i} c={c} last={i === data.certificates.length - 1} />)}
@@ -481,6 +482,37 @@ function PiezaInfo({ data }) {
     </>
   );
 }
+
+// Piezas de un equipo (el tag es del equipo): cada una con su estado, presión y vencimiento
+function PiezasEquipo({ piezas }) {
+  const [q, setQ] = useState('');
+  const s = sinTildesTxt(q.trim());
+  const lista = s ? piezas.filter((p) => sinTildesTxt(p.code + ' ' + p.name).includes(s)) : piezas;
+  const noAptas = piezas.filter((p) => p.status === 'no_apto').length;
+  return (
+    <div className="eq-piezas">
+      <div className="eq-piezas-tit">
+        <span>PIEZAS DEL EQUIPO · {piezas.length}</span>
+        {noAptas > 0 && <span className="eq-noapto">{noAptas} no apta{noAptas === 1 ? '' : 's'}</span>}
+      </div>
+      {piezas.length > 6 && (
+        <input className="axt-input eq-buscar" placeholder="Buscar pieza o Nº de serie…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar pieza del equipo" />
+      )}
+      {lista.map((p, i) => (
+        <div key={p.code + '-' + i} className="eq-pieza">
+          <Band status={p.status} h={34} />
+          <div className="eq-pieza-txt">
+            <div className="eq-pieza-nom">{p.name}</div>
+            <div className="eq-pieza-dat">Nº {p.code}{p.presion ? ' · ' + p.presion : ''}{p.vence ? ' · vence ' + mesAnio(p.vence) : ''}</div>
+          </div>
+          <Pill status={p.status} />
+        </div>
+      ))}
+      {!lista.length && <div className="eq-pieza-dat" style={{ padding: '8px 0' }}>Ninguna pieza coincide.</div>}
+    </div>
+  );
+}
+const sinTildesTxt = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 function TagProblema({ code, token, onRetry }) {
   const noEsta = code === 404;
