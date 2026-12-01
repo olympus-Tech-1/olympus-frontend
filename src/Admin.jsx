@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Boxes, Clock, Radio, Tag, ChevronRight, Search, X, CheckCircle2, Plus, Building2, Copy, Check, QrCode, Upload, FileDown, AlertTriangle, Trash2, Pencil, MapPin } from 'lucide-react';
+import { Boxes, Clock, Radio, Tag, ChevronRight, Search, X, CheckCircle2, Plus, Building2, Copy, Check, QrCode, Upload, FileDown, AlertTriangle, Trash2, Pencil, MapPin, ScanLine } from 'lucide-react';
 import QRCode from 'qrcode';
 import { cargarXlsx } from './xlsx.js';
 import { api, PUBLIC_URL } from './api.js';
@@ -132,6 +132,7 @@ export default function Admin({ toast, ir, inicial }) {
                       <div style={{ display: 'flex', gap: 6 }}>
                         <EncChip ok={a.nfc_written} label="NFC" /><EncChip ok={a.epc_assigned} label="EPC" />
                       </div>
+                      {a.escaneos > 0 && <div className="esc-chip" title="Veces que se escaneó el tag"><ScanLine size={11} /> {a.escaneos} {a.escaneos === 1 ? 'escaneo' : 'escaneos'}</div>}
                     </td>
                     <td><ChevronRight size={16} color="var(--t-5C6874)" /></td>
                   </tr>
@@ -287,12 +288,56 @@ function AssetDrawer({ id, onClose, toast, onChanged }) {
                 </div>
               )}
 
+              <Escaneos assetId={id} />
+
               <Cambios assetId={id} rev={rev} />
             </div>
           </>
         )}
       </div>
     </>
+  );
+}
+
+/* ============ Escaneos del tag (solo Administración) ============
+   Cuántas veces se abrió el tag y quién: clientes, gente de Olympus o alguien sin sesión. */
+const ROL_ESC = { cliente: 'Cliente', admin: 'Administración', precintos: 'Precintos', traza: 'Trazabilidad' };
+
+function Escaneos({ assetId }) {
+  const { data, error } = useData(() => api(`/api/assets/${assetId}/escaneos`), [assetId]);
+  const [todos, setTodos] = useState(false);
+  const fecha = (s) => { try { return new Date(s).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return s; } };
+  if (error) return null;
+  if (!data) return <div style={{ marginTop: 22 }}><div className="axt-sec">Escaneos</div><Spinner /></div>;
+  const lista = todos ? data.ultimos : data.ultimos.slice(0, 10);
+  return (
+    <div style={{ marginTop: 22 }}>
+      <div className="axt-sec">Escaneos</div>
+      {data.total === 0 ? (
+        <div style={{ font: '400 12.5px "IBM Plex Sans"', color: 'var(--t-7A8792)' }}>Todavía nadie escaneó este tag.</div>
+      ) : (
+        <>
+          <div className="esc-totales">
+            <div><b>{data.total}</b><span>en total</span></div>
+            <div><b>{data.clientes}</b><span>clientes</span></div>
+            <div><b>{data.olympus}</b><span>Olympus</span></div>
+            <div><b>{data.sin_sesion}</b><span>sin sesión</span></div>
+          </div>
+          <div className="esc-desde">Desde el {fecha(data.primero)}</div>
+          {lista.map((e) => (
+            <div key={e.id} className="cli-mov">
+              <span>{e.usuario ? <><b>{e.usuario}</b> · {ROL_ESC[e.rol] || e.rol}{e.empresa ? ' · ' + e.empresa : ''}</> : <span style={{ color: 'var(--t-7A8792)' }}>Sin iniciar sesión</span>}</span>
+              <span className="cli-mov-f">{fecha(e.fecha)}{e.equipo ? ' · ' + e.equipo : ''}</span>
+            </div>
+          ))}
+          {data.ultimos.length > 10 && (
+            <button className="axt-btn small" style={{ marginTop: 8 }} onClick={() => setTodos((v) => !v)}>
+              {todos ? 'Ver menos' : `Ver los últimos ${data.ultimos.length}`}
+            </button>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
