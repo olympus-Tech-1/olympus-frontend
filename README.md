@@ -1,49 +1,40 @@
-# AXTAG · Frontend
+# Olympus Trace · Pantallas
 
-Panel React (Vite) conectado a la API de AXTAG. Login real con JWT y ruteo por rol:
-**programador**, **trazabilidad** y **cliente**. Incluye la página pública que ve el
-teléfono al escanear el NFC.
+App web (React + Vite) de Olympus Trace: trazabilidad de equipos de alta presión con tags NFC + UHF.
+Se instala en el celular como app (PWA) y habla con el servidor de Olympus (repo privado).
 
-## Requisitos
+Lados de la app:
 
-El backend tiene que estar corriendo (ver el proyecto `axtag-backend`). Por defecto en
-`http://localhost:4000`.
+- **Administración**: empresas, usuarios, permisos por IBM, vista cliente, tags grabados y respaldo.
+- **Precintos**: carga de la Hoja 2 del informe, grabado en serie (NFC + UHF), revisión de tags.
+- **Trazabilidad**: ingreso de piezas con el escáner RFID (Chainway R6 por Bluetooth).
+- **Cliente**: sus piezas, vencimientos, relevamientos y destinos.
 
-## Arranque
+Al escanear un tag, el celular abre `/?tag=<TOKEN>`: sin sesión muestra un resumen mínimo de la
+pieza; con sesión, la ficha completa.
+
+## Arranque local
 
 ```bash
 npm install
-cp .env.example .env      # ajustar VITE_API_BASE si el backend no está en localhost:4000
+cp .env.example .env      # VITE_API_BASE = dirección del servidor
 npm run dev
 ```
 
 Abrí `http://localhost:5173`.
 
-## Usuarios de demo (pass: `axtag1234`)
+## Configuración
 
-- `admin@axtag.io` → perfil **programador** (alta de activos, certificados, codificación de tags)
-- `traza@axtag.io` → perfil **trazabilidad** (lectura de tags UHF y armado de entradas)
-- `cliente@tecpetrol.com` → perfil **cliente** (resumen por vencer + escaneo NFC)
+- `VITE_API_BASE`: dirección del servidor. Se toma al compilar: si cambia, hay que volver a publicar.
+- En el servidor, `CORS_ORIGIN` tiene que permitir la dirección desde donde se sirven estas pantallas.
+- La dirección desde donde se abre la app es la que queda grabada en los tags nuevos.
 
-En la pantalla de login hay botones para autocompletar cada usuario.
+## Usuarios
 
-## Página pública (NFC)
+No hay usuarios ni contraseñas en este repositorio. Las cuentas se crean y administran desde
+Administración → Usuarios.
 
-Lo que abre el teléfono al leer el tag es una URL con token. En este frontend se puede
-previsualizar en:
+## Escáner R6
 
-```
-http://localhost:5173/?tag=<TOKEN>
-```
-
-Un token válido se obtiene de la base (tabla `tags`) o de la respuesta del backend. No
-requiere login: muestra el activo y sus certificados, y queda registrado el escaneo.
-
-## Notas
-
-- El token de sesión se guarda en `localStorage`. "Cerrar sesión" lo borra.
-- El escaneo con pistola en el perfil traza se simula con botones de tags de demo (sus
-  EPCs existen en la base). Para integrar un lector real, enviá el EPC leído a
-  `POST /api/entradas/:id/scan`.
-- Config del backend (CORS): si servís el frontend desde otro dominio, ajustá
-  `CORS_ORIGIN` en el backend para permitirlo.
+Se conecta desde Chrome (Android o computadora) con Web Bluetooth, sin app. El código está en
+`src/r6.js`; el protocolo está descripto en el encabezado de ese archivo.
