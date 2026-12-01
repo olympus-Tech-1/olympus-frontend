@@ -859,6 +859,7 @@ a.axt-btn { text-decoration: none; }
 .pr-sinuhf { color: var(--t-E8A33C); border-color: color-mix(in srgb, var(--t-E8A33C) 45%, transparent); }
 
 .r6-fija { font: italic 400 11px "IBM Plex Sans"; color: var(--t-7A8792); white-space: nowrap; }
+.r6-diag { font: 400 11px "IBM Plex Sans"; color: var(--t-7A8792); }
 
 /* Escanear un tag: lo mínimo de la pieza, visible sin sesión */
 .tag-resumen { background: var(--s-151217); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 8px 0 4px; }

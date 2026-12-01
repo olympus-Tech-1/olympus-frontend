@@ -226,6 +226,11 @@ export function BarraR6({ fija = false }) {
           {leyendo ? <><Square size={12} /> Parar</> : <><ScanLine size={13} /> Leer</>}
         </button>
       </div>
+      <div className="r6-diag">
+        {r6.gatillo
+          ? `Gatillo: ${r6.gatillo.n} ${r6.gatillo.n === 1 ? 'aviso' : 'avisos'} · último a las ${new Date(r6.gatillo.t).toLocaleTimeString('es-AR')} (${r6.gatillo.abajo ? 'apretó' : 'soltó'})`
+          : 'Gatillo: todavía no llegó ningún aviso'}
+      </div>
       {aviso && <div className="r6-error" role="alert"><AlertTriangle size={13} style={{ flex: 'none', marginTop: 1 }} /> {aviso}</div>}
       {r6.bateria != null && r6.bateria <= 20 && <div className="r6-error"><BatteryLow size={13} style={{ flex: 'none', marginTop: 1 }} /> Batería baja: cargá el escáner pronto.</div>}
     </div>

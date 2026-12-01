@@ -149,7 +149,7 @@ const MANTENER_MS = 1200; // si se mantuvo apretado más que esto, al soltar se 
 
 class LectorR6 {
   constructor() {
-    this.foto = { estado: 'sin', nombre: null, bateria: null, potencia: null, error: null, recordada: null };
+    this.foto = { estado: 'sin', nombre: null, bateria: null, potencia: null, error: null, recordada: null, gatillo: null };
     this.oyentes = new Set();
     this.capturas = []; // pantallas que reciben las lecturas; la última abierta es la que manda
     this.armador = new Armador();
@@ -236,7 +236,7 @@ class LectorR6 {
       this.conPc = !(placa && placa.length >= 2 && placa[0] === 2 && placa[1] >= 7 && placa[1] <= 13);
       try { localStorage.setItem('ot_r6', device.id); } catch { /* sin almacenamiento */ }
       this.recordada = device;
-      this.poner({ estado: 'lista', recordada: device.name || 'el escáner' });
+      this.poner({ estado: 'lista', recordada: device.name || 'el escáner', gatillo: null });
       await this.actualizar();
     } catch (e) {
       try { device.gatt.disconnect(); } catch { /* ya estaba cortada */ }
@@ -327,7 +327,14 @@ class LectorR6 {
   };
 
   _trama({ cmd, datos }) {
-    if (cmd === CMD.GATILLO) { this._gatillo(datos.length ? datos[0] !== 4 : true); return; }
+    if (cmd === CMD.GATILLO) {
+      const abajo = datos.length ? datos[0] !== 4 : true;
+      // queda a la vista en la barra del escáner: sirve para saber si el aviso del gatillo llega al celular
+      const g = this.foto.gatillo;
+      this.poner({ gatillo: { n: (g ? g.n : 0) + 1, t: Date.now(), abajo } });
+      this._gatillo(abajo);
+      return;
+    }
     const t = tagsDe(cmd, datos, this.conPc);
     if (t && t.lecturas.length) this._tags(t.lecturas);
     for (const w of [...this.esperas]) {
