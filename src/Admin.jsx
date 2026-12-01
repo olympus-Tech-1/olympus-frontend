@@ -121,6 +121,8 @@ export default function Admin({ toast, ir, inicial }) {
                     <td>
                       <div style={{ font: '600 13px "IBM Plex Sans"', color: 'var(--t-EAF0F3)' }}>{a.name}</div>
                       <div style={{ font: '400 11px "IBM Plex Mono", monospace', color: 'var(--t-7A8792)', marginTop: 2 }}>{a.code}</div>
+                      {a.piezas > 0 && <div className="eq-chip">Equipo · {a.piezas} piezas</div>}
+                      {a.equipo && <div className="eq-de">Parte de {a.equipo}</div>}
                     </td>
                     <td style={{ color: 'var(--t-B7C1CB)' }}>{a.type}</td>
                     <td style={{ color: 'var(--t-B7C1CB)' }}>{a.client}{a.destino && <div className="adm-dest"><MapPin size={11} /> {a.destino}</div>}</td>
@@ -526,6 +528,9 @@ const ALIAS = {
   vencimiento: ['vencimiento', 'vence', 'fechadevencimiento'],
   precinto: ['precinto'],
   link_informe_bm: ['linkinformebm', 'link', 'linkinforme'],
+  // equipo: las piezas con el mismo equipo van juntas y llevan un solo tag (el del equipo)
+  equipo: ['equipo', 'equiposap', 'nequipo', 'nroequipo', 'codigoequipo'],
+  equipo_nombre: ['equiponombre', 'nombreequipo', 'nombredelequipo', 'descripcionequipo'],
 };
 const CAMPO = {};
 for (const [campo, lista] of Object.entries(ALIAS)) for (const a of lista) CAMPO[a] = campo;
@@ -550,6 +555,8 @@ function normRow(raw, texto) {
     vencimiento: normVenc(o.vencimiento),
     precinto: str(o.precinto),
     link_informe_bm: str(o.link_informe_bm),
+    equipo: str(o.equipo),
+    equipo_nombre: str(o.equipo_nombre),
   };
 }
 const filaVacia = (r) => !Object.values(r).some((v) => v);
@@ -610,7 +617,7 @@ export function ImportPanel({ toast, onImported, title = 'Importar informe (Exce
       const r = await api('/api/import', { method: 'POST', body: JSON.stringify({ rows: valid.map(({ _err, ...x }) => x) }) });
       setResult(r);
       setRows(null); // lo importado no se puede volver a mandar por error
-      toast(`Importado: ${r.piecesCreated} piezas, ${r.inspections} inspecciones` + (r.errors?.length ? ` · ${r.errors.length} con aviso` : ''));
+      toast(`Importado: ${r.piecesCreated} piezas, ${r.inspections} inspecciones` + (r.equipos ? `, ${r.equipos} equipo(s)` : '') + (r.errors?.length ? ` · ${r.errors.length} con aviso` : ''));
       onImported && onImported(valid);
     } catch (e) { toast('Error al importar: ' + e.message); }
     finally { setBusy(false); }
