@@ -9,6 +9,8 @@ import { getUser } from './api.js';
 import { Band, Pill, CertRow, Spinner, ErrorNote, daysLabel, daysFrom, esNoApto, useEscape, useAtrasNivel } from './ui.jsx';
 import { saveBundle, loadBundle, bundleAt, getQueue, saveQueue, useOnline, agoLabel } from './offline.js';
 import Destinos, { MandarADestino } from './Destinos.jsx';
+import { CapturaPistola, normEpc } from './Pistola.jsx';
+import { hayBluetooth } from './r6.js';
 
 // "Pozo LCa-123 · Loma Campana" (destino de la pieza, como viene en el paquete del cliente)
 const destinoTexto = (a) => [a.destino, a.destino_yacimiento, a.destino_pozo, a.destino_lugar].filter(Boolean)
@@ -131,6 +133,7 @@ export default function Cliente({ toast, vista = null }) {
         <Destinos assets={assets} online={online} toast={toast} onCambio={() => setRev((r) => r + 1)} />
       ) : (
       <>
+        <LeerEscaner assets={assets} toast={toast} onAbrir={setModalAsset} />
         <ExpiringCard s={summary} />
 
       <div className="axt-card" style={{ padding: 0, overflow: 'hidden', marginTop: 16 }}>
@@ -259,6 +262,19 @@ function Relevamiento({ assets, online, toast, onCambio }) {
   const addRef = useRef(addToken);
   addRef.current = addToken;
 
+  // Lecturas del escáner: se suman de una vez todas las piezas propias que leyó
+  const agregarEpcs = (epcs) => {
+    const { piezas, ajenos } = piezasDeEpcs(assets, epcs);
+    const actual = queueRef.current;
+    const nuevas = piezas.filter((a) => a.token && !actual.some((i) => i.token === a.token));
+    if (nuevas.length) setQ([...actual, ...nuevas.map((a) => ({ token: a.token, name: a.name, status: a.status, scanned_at: new Date().toISOString() }))]);
+    const partes = [];
+    if (nuevas.length) partes.push(`Agregadas: ${nuevas.length}`);
+    if (piezas.length - nuevas.length) partes.push(`ya estaban: ${piezas.length - nuevas.length}`);
+    if (ajenos) partes.push(`${ajenos} ${ajenos === 1 ? 'tag que no es' : 'tags que no son'} de tus activos`);
+    toast(partes.join(' · ') || 'No se leyó ningún tag');
+  };
+
   // Un solo lector a la vez; se apaga al tocar de nuevo o al salir de la pantalla
   const lectorRef = useRef(null);
   const pararScan = () => { if (lectorRef.current) lectorRef.current.abort(); lectorRef.current = null; setScanning(false); };
@@ -353,6 +369,9 @@ function Relevamiento({ assets, online, toast, onCambio }) {
         <button className="axt-btn primary" onClick={scan} style={{ marginBottom: 12, width: '100%' }}>
           <ScanLine size={15} /> {scanning ? 'Escaneando… acercá cada tag (tocá para terminar)' : 'Escanear tag'}
         </button>
+        <EscanerOpcional titulo="Sumar con el escáner R6">
+          <CapturaPistola onLeidos={agregarEpcs} texto="Apretá el gatillo: suma todos los tags que lea" />
+        </EscanerOpcional>
 
         {queue.length === 0 ? (
           <div style={{ font: '500 12px "IBM Plex Sans"', color: 'var(--t-6E6C69)', textAlign: 'center', padding: '10px 0' }}>Lista actual vacía.</div>
@@ -403,6 +422,70 @@ function Relevamiento({ assets, online, toast, onCambio }) {
 
       {picker && <Picker assets={assets} onPick={(t) => { addToken(t); }} onClose={() => setPicker(false)} />}
       {detail && <RelevDetail data={detail} onClose={() => setDetail(null)} toast={toast} onCambio={onCambio} />}
+    </div>
+  );
+}
+
+// EPCs leídos por el escáner -> piezas propias (el paquete del cliente trae el EPC de cada tag)
+function piezasDeEpcs(assets, epcs) {
+  const porEpc = new Map(assets.filter((a) => a.epc).map((a) => [String(a.epc).toUpperCase(), a]));
+  const piezas = []; let ajenos = 0;
+  for (const e of new Set(epcs.map(normEpc).filter(Boolean))) {
+    const a = porEpc.get(e);
+    if (a) { if (!piezas.includes(a)) piezas.push(a); } else ajenos++;
+  }
+  return { piezas, ajenos };
+}
+
+// El escáner R6 es opcional: solo en celulares con Bluetooth (Android + Chrome) y plegado
+// hasta que el cliente lo pide; se recuerda en este teléfono.
+const CLAVE_ESC = 'olympus-cli-escaner';
+function EscanerOpcional({ titulo, children }) {
+  const [abierto, setAbierto] = useState(() => { try { return localStorage.getItem(CLAVE_ESC) === '1'; } catch { return false; } });
+  if (!hayBluetooth()) return null;
+  const cambiar = (v) => { setAbierto(v); try { localStorage.setItem(CLAVE_ESC, v ? '1' : '0'); } catch { /* sin almacenamiento */ } };
+  if (!abierto) return (
+    <button type="button" className="axt-btn small cli-esc-abrir" onClick={() => cambiar(true)}><Radio size={13} /> {titulo}</button>
+  );
+  return (
+    <div className="cli-esc">
+      <div className="cli-esc-tit"><span><Radio size={13} /> {titulo}</span><button type="button" className="axt-x sm" onClick={() => cambiar(false)} aria-label="Ocultar el escáner"><X size={13} /></button></div>
+      {children}
+    </div>
+  );
+}
+
+// Mis activos: leer un tag con el escáner y abrir su ficha (con el informe), igual que con el NFC
+function LeerEscaner({ assets, toast, onAbrir }) {
+  const [varias, setVarias] = useState(null);
+  const leidos = (epcs) => {
+    const { piezas, ajenos } = piezasDeEpcs(assets, epcs);
+    if (piezas.length === 1) { setVarias(null); onAbrir(piezas[0]); return; }
+    if (piezas.length > 1) { setVarias(piezas); return; }
+    setVarias(null);
+    toast(ajenos ? (ajenos === 1 ? 'Ese tag no es de tus activos' : 'Ninguno de esos tags es de tus activos') : 'No se leyó ningún tag');
+  };
+  if (!hayBluetooth()) return null;
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <EscanerOpcional titulo="Leer con el escáner R6">
+        <CapturaPistola onLeidos={leidos} parcial={false} texto="Apuntá al tag y apretá el gatillo" ayuda="Abre la ficha de la pieza, con su informe" />
+        {varias && (
+          <div className="cli-esc-varias">
+            <div className="cli-esc-varias-t">Se leyeron {varias.length} piezas. Tocá la que querés ver:</div>
+            {varias.map((a) => (
+              <button key={a.id} className="cli-row" onClick={() => { setVarias(null); onAbrir(a); }}>
+                <Band status={a.status} h={30} />
+                <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                  <div style={{ font: '600 13px "IBM Plex Sans"', color: 'var(--t-F3F1EC)' }}>{a.name}</div>
+                  <div style={{ font: '400 11px "IBM Plex Sans"', color: 'var(--t-8A97A2)', marginTop: 2 }}>{a.code}</div>
+                </div>
+                <ChevronRight size={16} color="var(--t-5C6874)" />
+              </button>
+            ))}
+          </div>
+        )}
+      </EscanerOpcional>
     </div>
   );
 }
@@ -519,7 +602,7 @@ function CertModal({ asset, online, onClose, toast }) {
           <div style={{ font: '600 11px "IBM Plex Mono", monospace', color: 'var(--t-7A8792)', letterSpacing: '.5px', margin: '16px 0 4px' }}>CERTIFICADOS</div>
           <div>
             {asset.certificates.map((c, i) => (
-              <CertRow key={c.id || i} c={c} last={i === asset.certificates.length - 1} />
+              <CertRow key={c.id || i} c={c} last={i === asset.certificates.length - 1} destacado={asset.type === 'Equipo' && c.vigente} />
             ))}
             {asset.certificates.length === 0 && <div style={{ font: '500 13px "IBM Plex Sans"', color: 'var(--t-7A8792)' }}>Sin certificados.</div>}
           </div>

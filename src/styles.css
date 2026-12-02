@@ -975,3 +975,11 @@ a.axt-btn { text-decoration: none; }
 .eq-resumen-ver { display: inline-flex; align-items: center; gap: 4px; flex: none; font: 600 12px "IBM Plex Sans"; color: var(--t-D9B44A); }
 .eq-ocultar { display: inline-flex; align-items: center; gap: 3px; background: none; border: 0; padding: 4px 0; cursor: pointer; font: 600 11.5px "IBM Plex Sans"; color: var(--t-D9B44A); letter-spacing: 0; }
 .eq-nota { font: 400 11.5px "IBM Plex Sans"; color: var(--t-7A8792); margin-bottom: 8px; }
+
+/* Cliente: escáner R6 opcional */
+.cli-esc-abrir { margin-bottom: 12px; }
+.cli-esc { border: 1px solid var(--b-26262B); border-radius: 10px; padding: 10px 12px 12px; margin-bottom: 12px; }
+.cli-esc-tit { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font: 600 12.5px "IBM Plex Sans"; color: var(--t-D9B44A); }
+.cli-esc-tit > span { display: inline-flex; align-items: center; gap: 6px; }
+.cli-esc-varias { margin-top: 10px; }
+.cli-esc-varias-t { font: 500 12px "IBM Plex Sans"; color: var(--t-8A97A2); margin-bottom: 4px; }
