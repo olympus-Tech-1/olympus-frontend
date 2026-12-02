@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
-import { SlidersHorizontal, ScanLine, Smartphone, LogOut, KeyRound, Radio, WifiOff, Tag, ArrowLeft, Lock, SearchX, HelpCircle, MapPin } from 'lucide-react';
+import { SlidersHorizontal, ScanLine, Smartphone, LogOut, KeyRound, Radio, WifiOff, Tag, ArrowLeft, Lock, SearchX, HelpCircle, MapPin, ChevronDown, ChevronUp } from 'lucide-react';
 import { login, logout, getUser, isAuthed, tagInfo, tagResumen } from './api.js';
 import { Band, Pill, CertRow, Spinner, ErrorNote, Toast, useAtrasBase } from './ui.jsx';
 import { useOnline } from './offline.js';
@@ -470,31 +470,46 @@ function PiezaInfo({ data }) {
           </div>
         </div>
       )}
-      {data.componentes?.length > 0 && <PiezasEquipo piezas={data.componentes} />}
       <div style={{ font: '600 11px "IBM Plex Mono", monospace', color: 'var(--t-7A8792)', letterSpacing: '.5px', margin: '16px 0 4px' }}>{data.componentes?.length ? 'INSPECCIÓN DEL EQUIPO' : 'CERTIFICADOS'}</div>
       {data.certificates.length ? (
         <div>
-          {data.certificates.map((c, i) => <CertRow key={c.id || i} c={c} last={i === data.certificates.length - 1} />)}
+          {data.certificates.map((c, i) => <CertRow key={c.id || i} c={c} last={i === data.certificates.length - 1} destacado={data.componentes?.length > 0 && c.vigente} />)}
         </div>
       ) : (
         <div style={{ font: '400 12.5px "IBM Plex Sans"', color: 'var(--t-8B98A5)', padding: '8px 0' }}>Sin inspecciones registradas.</div>
       )}
+      {/* el despiece va al final y plegado: en el celular primero se ve la inspección y el informe */}
+      {data.componentes?.length > 0 && <PiezasEquipo piezas={data.componentes} />}
     </>
   );
 }
 
 // Piezas de un equipo (el tag es del equipo): cada una con su estado, presión y vencimiento
 function PiezasEquipo({ piezas }) {
+  const [abierto, setAbierto] = useState(false);
   const [q, setQ] = useState('');
   const s = sinTildesTxt(q.trim());
   const lista = s ? piezas.filter((p) => sinTildesTxt(p.code + ' ' + p.name).includes(s)) : piezas;
   const noAptas = piezas.filter((p) => p.status === 'no_apto').length;
+  const vencidas = piezas.filter((p) => p.status === 'overdue').length;
+  if (!abierto) return (
+    <button type="button" className="eq-resumen" onClick={() => setAbierto(true)} aria-expanded="false">
+      <span className="eq-resumen-txt">
+        <b>Piezas del equipo: {piezas.length}</b>
+        <span className={noAptas || vencidas ? 'eq-resumen-mal' : 'eq-resumen-bien'}>
+          {noAptas ? `${noAptas} no apta${noAptas === 1 ? '' : 's'}` : vencidas ? `${vencidas} vencida${vencidas === 1 ? '' : 's'}` : 'Todas habilitadas'}
+        </span>
+      </span>
+      <span className="eq-resumen-ver">Ver piezas <ChevronDown size={15} /></span>
+    </button>
+  );
   return (
     <div className="eq-piezas">
       <div className="eq-piezas-tit">
         <span>PIEZAS DEL EQUIPO · {piezas.length}</span>
-        {noAptas > 0 && <span className="eq-noapto">{noAptas} no apta{noAptas === 1 ? '' : 's'}</span>}
+        <button type="button" className="eq-ocultar" onClick={() => setAbierto(false)} aria-expanded="true">Ocultar <ChevronUp size={14} /></button>
       </div>
+      <div className="eq-nota">El informe de todo el equipo se abre arriba, en «Ver informe completo».</div>
       {piezas.length > 6 && (
         <input className="axt-input eq-buscar" placeholder="Buscar pieza o Nº de serie…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar pieza del equipo" />
       )}

@@ -216,7 +216,7 @@ export function StatTile({ label, value, sub, color, icon: Icon, i = 0 }) {
 
 const VisorInforme = React.lazy(() => import('./VisorInforme.jsx'));
 
-export function CertRow({ c, last, onDownload }) {
+export function CertRow({ c, last, onDownload, destacado }) {
   const [verInforme, setVerInforme] = React.useState(false);
   const conDoc = !c.pdf_url && c.informe_doc;
   const isInsp = !!(c.resultado || c.precinto || c.cert_type === 'Inspección');
@@ -242,7 +242,9 @@ export function CertRow({ c, last, onDownload }) {
         {c.pdf_url ? (
           <a className="axt-btn small" style={{ marginTop: 9, textDecoration: 'none', display: 'inline-flex' }} href={c.pdf_url} target="_blank" rel="noreferrer"><Download size={13} /> Ver informe (BM)</a>
         ) : conDoc ? (
-          <button className="axt-btn small" style={{ marginTop: 9 }} onClick={() => setVerInforme(true)}><FileText size={13} /> Ver informe</button>
+          destacado
+            ? <button className="axt-btn primary btn-informe" onClick={() => setVerInforme(true)}><FileText size={16} /> Ver informe completo</button>
+            : <button className="axt-btn small" style={{ marginTop: 9 }} onClick={() => setVerInforme(true)}><FileText size={13} /> Ver informe</button>
         ) : onDownload ? (
           <button className="axt-btn small" style={{ marginTop: 9 }} onClick={onDownload}><Download size={13} /> Descargar PDF</button>
         ) : null}
