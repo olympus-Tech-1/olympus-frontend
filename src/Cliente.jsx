@@ -6,7 +6,7 @@ import {
 import { cargarXlsx } from './xlsx.js';
 import { api } from './api.js';
 import { getUser } from './api.js';
-import { Band, Pill, CertRow, Spinner, ErrorNote, daysLabel, daysFrom, esNoApto, useEscape, useAtrasNivel } from './ui.jsx';
+import { Band, Pill, CertRow, BotonInforme, Spinner, ErrorNote, daysLabel, daysFrom, esNoApto, useEscape, useAtrasNivel } from './ui.jsx';
 import { saveBundle, loadBundle, bundleAt, getQueue, saveQueue, useOnline, agoLabel } from './offline.js';
 import Destinos, { MandarADestino } from './Destinos.jsx';
 import { CapturaPistola, normEpc } from './Pistola.jsx';
@@ -530,6 +530,7 @@ function RelevDetail({ data, onClose, toast, onCambio }) {
               </div>
               {it.pdf_url
                 ? <a className="axt-btn small" style={{ textDecoration: 'none', display: 'inline-flex' }} href={it.pdf_url} target="_blank" rel="noreferrer"><ExternalLink size={12} /> Informe</a>
+                : it.informe_doc ? <BotonInforme doc={it.informe_doc} />
                 : <span style={{ font: '400 10.5px "IBM Plex Sans"', color: 'var(--t-6E6C69)' }}>sin informe</span>}
             </div>
           ))}

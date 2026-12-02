@@ -216,6 +216,21 @@ export function StatTile({ label, value, sub, color, icon: Icon, i = 0 }) {
 
 const VisorInforme = React.lazy(() => import('./VisorInforme.jsx'));
 
+// Botón "Informe" suelto (listas): abre el PDF subido a Olympus en el visor
+export function BotonInforme({ doc }) {
+  const [ver, setVer] = React.useState(false);
+  return (
+    <>
+      <button className="axt-btn small" onClick={() => setVer(true)}><FileText size={12} /> Informe</button>
+      {ver && (
+        <React.Suspense fallback={<div className="vi"><div className="vi-estado"><Spinner /></div></div>}>
+          <VisorInforme numero={doc.numero} ibm={doc.ibm} onClose={() => setVer(false)} />
+        </React.Suspense>
+      )}
+    </>
+  );
+}
+
 export function CertRow({ c, last, onDownload, destacado }) {
   const [verInforme, setVerInforme] = React.useState(false);
   const conDoc = !c.pdf_url && c.informe_doc;
