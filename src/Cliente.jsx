@@ -256,7 +256,7 @@ function Relevamiento({ assets, online, toast, onCambio }) {
     const actual = queueRef.current;
     const a = assets.find((x) => x.token === token);
     if (actual.some((i) => i.token === token)) { toast('Ese tag ya está en esta lista'); return; }
-    setQ([...actual, { token, name: a ? a.name : 'Pieza no encontrada en tus activos', status: a ? a.status : 'sin_cert', scanned_at: new Date().toISOString() }]);
+    setQ([...actual, { token, name: a ? a.name : 'Pieza no encontrada en tus activos', code: a ? a.code : null, next_expiry: a ? a.next_expiry : null, status: a ? a.status : 'sin_cert', scanned_at: new Date().toISOString() }]);
     toast(a ? 'Agregado: ' + a.name : 'Tag sin pieza asociada en tus activos');
   };
   const addRef = useRef(addToken);
@@ -267,7 +267,7 @@ function Relevamiento({ assets, online, toast, onCambio }) {
     const { piezas, ajenos } = piezasDeEpcs(assets, epcs);
     const actual = queueRef.current;
     const nuevas = piezas.filter((a) => a.token && !actual.some((i) => i.token === a.token));
-    if (nuevas.length) setQ([...actual, ...nuevas.map((a) => ({ token: a.token, name: a.name, status: a.status, scanned_at: new Date().toISOString() }))]);
+    if (nuevas.length) setQ([...actual, ...nuevas.map((a) => ({ token: a.token, name: a.name, code: a.code, next_expiry: a.next_expiry, status: a.status, scanned_at: new Date().toISOString() }))]);
     const partes = [];
     if (nuevas.length) partes.push(`Agregadas: ${nuevas.length}`);
     if (piezas.length - nuevas.length) partes.push(`ya estaban: ${piezas.length - nuevas.length}`);
@@ -376,13 +376,19 @@ function Relevamiento({ assets, online, toast, onCambio }) {
         {queue.length === 0 ? (
           <div style={{ font: '500 12px "IBM Plex Sans"', color: 'var(--t-6E6C69)', textAlign: 'center', padding: '10px 0' }}>Lista actual vacía.</div>
         ) : (
-          <div style={{ maxHeight: 220, overflowY: 'auto', marginBottom: 12 }}>
+          <div style={{ maxHeight: 360, overflowY: 'auto', marginBottom: 12 }}>
             {queue.map((it, i) => (
               <div key={it.token + i} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '8px 0', borderBottom: '1px solid var(--b-1F1F23)' }}>
-                <Band status={it.status} h={26} />
+                <Band status={it.status} h={34} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ font: '600 12.5px "IBM Plex Sans"', color: 'var(--t-F3F1EC)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.name}</div>
+                  {(it.code || it.next_expiry) && (
+                    <div style={{ font: '400 11px "IBM Plex Mono", monospace', color: 'var(--t-8A97A2)', marginTop: 2 }}>
+                      {it.code ? 'Nº ' + it.code : ''}{it.code && it.next_expiry ? ' · ' : ''}{it.next_expiry ? 'vence ' + vencMMAAAA(it.next_expiry) : ''}
+                    </div>
+                  )}
                 </div>
+                <Pill status={it.status} />
                 <button className="axt-x sm" onClick={() => setQ(queueRef.current.filter((x) => x.token !== it.token))} aria-label={'Quitar ' + it.name}><X size={14} /></button>
               </div>
             ))}
