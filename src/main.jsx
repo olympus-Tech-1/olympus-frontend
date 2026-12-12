@@ -21,7 +21,7 @@ if (PRUEBAS) {
 }
 const Franja = () => (
   <div className="franja-pruebas" role="status">
-    AMBIENTE DE PRUEBAS · datos inventados · no grabar tags de equipos reales
+    AMBIENTE DE PRUEBAS · no usar tags reales
   </div>
 );
 
