@@ -983,3 +983,12 @@ a.axt-btn { text-decoration: none; }
 .cli-esc-tit > span { display: inline-flex; align-items: center; gap: 6px; }
 .cli-esc-varias { margin-top: 10px; }
 .cli-esc-varias-t { font: 500 12px "IBM Plex Sans"; color: var(--t-8A97A2); margin-bottom: 4px; }
+
+/* Ambiente de pruebas: franja fija arriba (ver main.jsx) */
+.franja-pruebas {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  background: repeating-linear-gradient(45deg, #D2763A 0 14px, #A3511F 14px 28px);
+  color: #fff; font: 600 12px/1.2 system-ui, sans-serif; letter-spacing: .04em;
+  text-align: center; padding: 6px 8px; pointer-events: none;
+}
+.ambiente-pruebas body { padding-top: 26px; }
