@@ -992,3 +992,5 @@ a.axt-btn { text-decoration: none; }
   text-align: center; padding: 6px 8px; pointer-events: none;
 }
 .ambiente-pruebas body { padding-top: 26px; }
+/* Los encabezados fijos quedan debajo de la franja en vez de taparse */
+.ambiente-pruebas .axt-chrome, .ambiente-pruebas .ay-top { top: 26px; }
