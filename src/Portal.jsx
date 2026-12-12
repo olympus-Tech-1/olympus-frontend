@@ -3,7 +3,7 @@ import { BotonTema } from './tema.jsx';
 
 const DOORS = [
   {
-    id: 'cliente', n: '01', t: 'Cliente', s: 'Halliburton · SPI',
+    id: 'cliente', n: '01', t: 'Cliente', s: 'Empresas clientes',
     d: 'Consultá tus activos, vencimientos e informes. Armá relevamientos en campo.',
     items: ['Mis activos', 'Relevamientos', 'Informes BM'],
   },
