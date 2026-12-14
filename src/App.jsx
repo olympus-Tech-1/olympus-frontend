@@ -78,7 +78,8 @@ export default function App() {
   const ayudaParam = params.get('ayuda');
 
   const [user, setUser] = useState(isAuthed() ? getUser() : null);
-  const [door, setDoor] = useState(null);
+  // ?admin abre directo el ingreso de Administración (no tiene tarjeta en el portal)
+  const [door, setDoor] = useState(params.has('admin') ? 'admin' : null);
   const [view, setView] = useState(vistaGuardada);
   const [miClave, setMiClave] = useState(false);
   const [vistaParams, setVistaParams] = useState(null); // p. ej. { empresa: 3 } al saltar de Empresas a Usuarios

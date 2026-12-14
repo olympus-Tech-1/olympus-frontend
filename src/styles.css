@@ -222,7 +222,7 @@ body { margin: 0; background: var(--s-0A0A0B); }
 .pt-steel { background: var(--grad-acero); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .pt-gold { letter-spacing: .22em; background: var(--grad-oro); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .pt-lead { font: 400 15px/1.6 "IBM Plex Sans"; color: var(--t-A9A7A2); max-width: 540px; margin: 0; }
-.pt-doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.pt-doors { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .pt-door { position: relative; display: flex; flex-direction: column; text-align: left; min-height: 330px; padding: 24px 22px 20px; border-radius: 14px; border: 1px solid var(--b-26262B); background: linear-gradient(180deg, var(--s-141416), var(--s-0F0F11)); color: var(--t-F3F1EC); cursor: pointer; transition: border-color .15s, transform .15s; font: inherit; }
 .pt-door::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 14px 14px 0 0; background: linear-gradient(90deg, var(--s-E7C15A), var(--s-C79A3B)); opacity: 0; transition: .15s; }
 .pt-door:hover { border-color: var(--b-8A7233); transform: translateY(-3px); }
