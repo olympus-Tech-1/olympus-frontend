@@ -5,7 +5,7 @@ const DOORS = [
   {
     id: 'cliente', n: '01', t: 'Cliente', s: 'Empresas clientes',
     d: 'Consultá tus activos, vencimientos e informes. Armá relevamientos en campo.',
-    items: ['Mis activos', 'Relevamientos', 'Informes BM'],
+    items: ['Mis activos', 'Relevamientos', 'Informes'],
   },
   {
     id: 'operador', n: '02', t: 'Operador', s: 'Precintos · Trazabilidad',
