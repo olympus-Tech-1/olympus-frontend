@@ -8,15 +8,15 @@ const DOORS = [
     items: ['Mis activos', 'Relevamientos', 'Informes'],
   },
   {
-    id: 'operador', n: '02', t: 'Operador', s: 'Precintos · Trazabilidad',
-    d: 'Carga de la Hoja 2, grabado y colocación de tags, entradas con escáner RFID.',
+    id: 'operador', n: '02', t: 'Empresa certificadora', s: 'Precintos · Trazabilidad',
+    d: 'Logística y colocación de tags.',
     items: ['Precintos: cargar, grabar y colocar', 'Trazabilidad: entradas y salidas'],
   },
 ];
 // Administración no tiene tarjeta: es solo para Olympus y se entra con /?admin
 // (App.jsx abre directo ese ingreso), así un cliente no la elige por error.
 
-export const SIDE_NAME = { cliente: 'Lado cliente', operador: 'Lado operador', admin: 'Administración' };
+export const SIDE_NAME = { cliente: 'Lado cliente', operador: 'Empresa certificadora', admin: 'Administración' };
 
 export default function Portal({ onPick, Logo, onAyuda }) {
   return (
