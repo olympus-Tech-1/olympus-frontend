@@ -256,7 +256,7 @@ function Login({ side, aviso, onBack, onSwitch, onLogin, onAyuda }) {
     if (!usuario || !password) { setErr('Completá usuario y contraseña'); return; }
     setBusy(true); setErr(null); setOtroLado(null);
     try { const u = await login(usuario.trim(), password, side); onLogin(u); }
-    catch (e2) { setErr(e2.message); setOtroLado(e2.ladoCorrecto && e2.ladoCorrecto !== side ? e2.ladoCorrecto : null); }
+    catch (e2) { setErr(e2.message); setOtroLado(e2.ladoCorrecto && e2.ladoCorrecto !== side && e2.ladoCorrecto !== 'admin' ? e2.ladoCorrecto : null); } // a Administración no se la ofrece: se entra con /?admin
     finally { setBusy(false); }
   }
 
