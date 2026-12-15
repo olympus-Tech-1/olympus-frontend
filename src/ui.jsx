@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckCircle2, X, Loader2, AlertTriangle, Download, FileText } from 'lucide-react';
 
 /* ---------- estado / formato ---------- */
@@ -216,17 +217,24 @@ export function StatTile({ label, value, sub, color, icon: Icon, i = 0 }) {
 
 const VisorInforme = React.lazy(() => import('./VisorInforme.jsx'));
 
+// El visor va directo al <body>: si queda adentro de la ficha (.phone, con transform), "position: fixed"
+// lo encierra en esa ventanita de 360 px y en PC el PDF se ve chico y pixelado.
+function VerInforme({ numero, ibm, onClose }) {
+  return createPortal(
+    <React.Suspense fallback={<div className="vi"><div className="vi-estado"><Spinner /></div></div>}>
+      <VisorInforme numero={numero} ibm={ibm} onClose={onClose} />
+    </React.Suspense>,
+    document.body,
+  );
+}
+
 // Botón "Informe" suelto (listas): abre el PDF subido a Olympus en el visor
 export function BotonInforme({ doc }) {
   const [ver, setVer] = React.useState(false);
   return (
     <>
       <button className="axt-btn small" onClick={() => setVer(true)}><FileText size={12} /> Informe</button>
-      {ver && (
-        <React.Suspense fallback={<div className="vi"><div className="vi-estado"><Spinner /></div></div>}>
-          <VisorInforme numero={doc.numero} ibm={doc.ibm} onClose={() => setVer(false)} />
-        </React.Suspense>
-      )}
+      {ver && <VerInforme numero={doc.numero} ibm={doc.ibm} onClose={() => setVer(false)} />}
     </>
   );
 }
@@ -270,11 +278,7 @@ export function CertRow({ c, last, onDownload, destacado }) {
           {c.status === 'anterior' ? 'reemplazada' : c.status === 'no_apto' ? 'no habilitada' : daysLabel(c.expires_date)}
         </div>
       </div>
-      {verInforme && (
-        <React.Suspense fallback={<div className="vi"><div className="vi-estado"><Spinner /></div></div>}>
-          <VisorInforme numero={c.informe_doc.numero} ibm={c.informe_doc.ibm} onClose={() => setVerInforme(false)} />
-        </React.Suspense>
-      )}
+      {verInforme && <VerInforme numero={c.informe_doc.numero} ibm={c.informe_doc.ibm} onClose={() => setVerInforme(false)} />}
     </div>
   );
 }
