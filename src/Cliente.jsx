@@ -369,7 +369,7 @@ function Relevamiento({ assets, online, toast, onCambio }) {
         <button className="axt-btn primary" onClick={scan} style={{ marginBottom: 12, width: '100%' }}>
           <ScanLine size={15} /> {scanning ? 'Escaneando… acercá cada tag (tocá para terminar)' : 'Escanear tag'}
         </button>
-        <EscanerOpcional titulo="Sumar con el escáner R6">
+        <EscanerOpcional titulo="Sumar con el escáner RFID">
           <CapturaPistola onLeidos={agregarEpcs} texto="Apretá el gatillo: suma todos los tags que lea" />
         </EscanerOpcional>
 
@@ -468,7 +468,7 @@ function LeerEscaner({ assets, toast, onAbrir }) {
   if (!hayBluetooth()) return null;
   return (
     <div style={{ marginBottom: 14 }}>
-      <EscanerOpcional titulo="Leer con el escáner R6">
+      <EscanerOpcional titulo="Leer con el escáner RFID">
         <CapturaPistola onLeidos={leidos} parcial={false} texto="Apuntá al tag y apretá el gatillo" ayuda="Abre la ficha de la pieza, con su informe" />
         {varias && (
           <div className="cli-esc-varias">

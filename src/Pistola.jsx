@@ -103,7 +103,7 @@ export function CapturaPistola({ onLeidos, activo = true, texto = 'Apretá el ga
       : enCurso ? `${nTags(enCurso)} hasta ahora · gatillo otra vez para parar` : 'Apretá el gatillo otra vez para parar';
   }
   else if (conR6) { titulo = texto; sub = reciente ? (ultimo.n ? `Leídos: ${nTags(ultimo.n)}` : (potenciaFija ? 'No se leyó ningún tag. Acercá el escáner al tag.' : 'No se leyó ningún tag. Acercate más o subí la potencia.')) : (ayuda || 'Escáner conectado, listo para leer'); }
-  else if (conBt && !(reciente && ultimo.n)) { titulo = 'Conectá el escáner R6 con el botón de abajo'; sub = foco ? 'Si usás un escáner en modo teclado, ya podés apretar el gatillo' : 'Si usás un escáner en modo teclado, tocá acá antes de apretar el gatillo'; }
+  else if (conBt && !(reciente && ultimo.n)) { titulo = 'Conectá el escáner RFID con el botón de abajo'; sub = foco ? 'Si usás un escáner en modo teclado, ya podés apretar el gatillo' : 'Si usás un escáner en modo teclado, tocá acá antes de apretar el gatillo'; }
   else if (foco) { titulo = texto; sub = reciente && ultimo.n ? `Leídos: ${nTags(ultimo.n)}` : (ayuda || 'Lista para leer'); }
   else { titulo = 'Tocá acá antes de apretar el gatillo'; sub = reciente && ultimo.n ? `Leídos: ${nTags(ultimo.n)}` : 'El escáner escribe acá lo que lee'; }
 
@@ -182,9 +182,9 @@ export function BarraR6({ fija = false }) {
         ) : (
           <div className="r6-fila">
             <button className="axt-btn primary r6-conectar" onClick={() => lectorR6.conectar()}>
-              <Bluetooth size={15} /> {r6.recordada ? `Conectar ${r6.recordada}` : 'Conectar escáner R6'}
+              <Bluetooth size={15} /> Conectar escáner RFID
             </button>
-            {r6.recordada && <button className="axt-btn small" onClick={() => lectorR6.conectar({ otra: true })}>Otra</button>}
+            {r6.recordada && <button className="axt-btn small" onClick={() => lectorR6.conectar({ otra: true })}>Otro escáner</button>}
           </div>
         )}
         {r6.error && !buscando && <div className="r6-error" role="alert"><AlertTriangle size={13} style={{ flex: 'none', marginTop: 1 }} /> {r6.error}</div>}
@@ -206,7 +206,7 @@ export function BarraR6({ fija = false }) {
       <div className="r6-fila">
         <span className="r6-estado">
           <BluetoothConnected size={15} color="var(--t-4FC98B)" />
-          <b>{r6.nombre}</b>
+          <b>Escáner RFID</b>
           {Bat && <span className={'r6-bat' + (r6.bateria <= 20 ? ' baja' : '')} title="Batería del escáner"><Bat size={15} /> {r6.bateria} %</span>}
         </span>
         <button className="axt-x sm" onClick={() => lectorR6.desconectar()} aria-label="Desconectar el escáner" title="Desconectar el escáner"><X size={14} /></button>
