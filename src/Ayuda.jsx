@@ -269,7 +269,7 @@ function GuiaPrecintos() {
           <li>Si dice <b>El celular soltó el tag antes de grabarlo</b> (pasa en algunos Samsung con tags usados), separalo unos 10 cm y volvé a acercarlo: se graba al instante. Los tags nuevos (vacíos) se graban al primer toque.</li>
           <li><b>Modo diagnóstico</b> (abajo, para pruebas): anota cada lectura con su hora y su demora. Si algo falla, tocá <b>Copiar</b> y pegalo en un mensaje para revisarlo.</li>
         </ul>
-        <p><b>Cada pieza se graba en NFC y UHF en el mismo paso</b>, con el escáner R6 conectado. Conectalo desde el mismo panel, en <b>Escáner RFID</b>, antes de tocar Empezar. Después de grabar el NFC, el escáner lee el UHF de ese tag y lo une a la pieza; en la lista aparece <b>UHF ✓</b> y recién ahí pasa a la siguiente. Mientras dice <b>Leyendo el UHF…</b>, dejá el tag quieto y cerca del escáner.</p>
+        <p><b>Cada pieza se graba en NFC y UHF en el mismo paso</b>, con el escáner RFID conectado. Conectalo desde el mismo panel, en <b>Escáner RFID</b>, antes de tocar Empezar. Después de grabar el NFC, el escáner lee el UHF de ese tag y lo une a la pieza; en la lista aparece <b>UHF ✓</b> y recién ahí pasa a la siguiente. Mientras dice <b>Leyendo el UHF…</b>, dejá el tag quieto y cerca del escáner.</p>
         <ul className="ay-lista">
           <li>Si tocás Empezar sin el escáner conectado, avisa. Podés conectarlo, o elegir <b>Grabar solo NFC</b>: en ese caso las piezas quedan <b>Sin UHF</b> para asociarlas después.</li>
           <li>Mientras grabás, el escáner lee siempre con la potencia <b>Mínima</b> y no se puede cambiar: así toma solo el tag que tenés pegado y no uno que esté cerca. Al cerrar el panel vuelve la potencia que tenías.</li>
@@ -285,7 +285,7 @@ function GuiaPrecintos() {
         <p>Al grabar en serie (punto 5) esto se hace en el mismo paso. Solo hace falta para las piezas que quedaron <b>Sin UHF</b> (se grabaron sin el escáner, o se eligió seguir sin UHF).</p>
         <ol className="ay-pasos">
           <li>Abrí el informe en Precintos. Las piezas grabadas a las que les falta el UHF tienen el botón naranja <b>Sin UHF</b>: tocalo.</li>
-          <li>Si el escáner no está conectado, tocá <b>Conectar escáner R6</b> en el panel (cómo se hace la primera vez: guía de Trazabilidad, punto 1).</li>
+          <li>Si el escáner no está conectado, tocá <b>Conectar escáner RFID</b> en el panel (cómo se hace la primera vez: guía de Trazabilidad, punto 1).</li>
           <li>Arriba aparece la pieza que va <b>ahora</b>. Apuntá <b>solo a su tag</b>, de cerca, apretá el gatillo y soltalo.</li>
           <li>Olympus guarda el EPC, el equipo vibra y el botón <b>Sin UHF</b> desaparece.</li>
         </ol>
@@ -294,7 +294,7 @@ function GuiaPrecintos() {
           <li>Si el tag ya estaba asociado a otra pieza, avisa de cuál. Si es un tag recuperado, tocá <b>Es un tag recuperado</b> para pasarlo a esta pieza.</li>
           <li>También se puede asociar desde Trazabilidad, con el botón <b>Asociar</b> de un tag leído sin pieza.</li>
         </ul>
-        <Nota>El escáner R6 no apaga el NFC del celular: se puede grabar el NFC y asociar el EPC sin desconectar el escáner. Si con el celular puesto en el soporte no lee el NFC, sacalo del soporte para grabar.</Nota>
+        <Nota>El escáner RFID no apaga el NFC del celular: se puede grabar el NFC y asociar el EPC sin desconectar el escáner. Si con el celular puesto en el soporte no lee el NFC, sacalo del soporte para grabar.</Nota>
       </Sec>
 
       <Sec id="revisar-tag" n="6b" titulo="Revisar un tag">
@@ -360,11 +360,11 @@ function GuiaTraza() {
   return (
     <>
       <Sec id="pistola" n="1" titulo="Conectar el escáner">
-        <p>Olympus usa el escáner <b>Chainway R6</b>: el celular va enganchado arriba y se conecta por <b>Bluetooth</b>. No hace falta instalar ninguna app: se conecta desde Olympus, en <b>Chrome</b>.</p>
+        <p>Olympus usa un <b>escáner RFID</b>: el celular va enganchado arriba y se conecta por <b>Bluetooth</b>. No hace falta instalar ninguna app: se conecta desde Olympus, en <b>Chrome</b>.</p>
         <ol className="ay-pasos">
-          <li>Cargá el escáner R6 y prendelo. Poné el celular en su soporte.</li>
+          <li>Cargá el escáner RFID y prendelo. Poné el celular en su soporte.</li>
           <li>En el celular, prendé el <b>Bluetooth</b> (y la <b>ubicación</b>, si Android la pide para buscar equipos).</li>
-          <li>Abrí Olympus en <b>Chrome</b> y, debajo de la zona de lectura, tocá <b>Conectar escáner R6</b>.</li>
+          <li>Abrí Olympus en <b>Chrome</b> y, debajo de la zona de lectura, tocá <b>Conectar escáner RFID</b>.</li>
           <li>La primera vez aparece la lista de equipos Bluetooth: elegí el escáner y tocá <b>Vincular</b>. Las próximas veces el botón dice <b>Conectar</b> con el nombre del escáner y se conecta con un toque.</li>
           <li>Conectado, la barra muestra el nombre del escáner, la <b>batería</b> y la <b>potencia</b>.</li>
         </ol>
@@ -374,7 +374,7 @@ function GuiaTraza() {
           <li>Con la <b>✕</b> de la barra se desconecta. Al cerrar Chrome también se desconecta: la próxima vez, tocá <b>Conectar</b>.</li>
           <li>Los escáneres que escriben como un teclado (por ejemplo, una Zebra con DataWedge) también funcionan: tocá la zona de lectura antes de apretar el gatillo.</li>
         </ul>
-        <Aviso>El escáner R6 se conecta desde <b>Chrome en Android</b> (o en una computadora con Bluetooth). Desde un iPhone no se puede: Apple no deja usar Bluetooth en páginas web.</Aviso>
+        <Aviso>El escáner RFID se conecta desde <b>Chrome en Android</b> (o en una computadora con Bluetooth). Desde un iPhone no se puede: Apple no deja usar Bluetooth en páginas web.</Aviso>
       </Sec>
 
       <Sec id="entrar" n="2" titulo="Entrar">
@@ -390,7 +390,7 @@ function GuiaTraza() {
         <Nota>Los dos son <b>obligatorios</b>: si falta alguno, el escáner no registra nada. Completalos <b>antes de leer el primer tag</b>. Con el primer tag se abre la entrada y esos datos quedan fijos hasta confirmarla.</Nota>
       </Sec>
 
-      <Sec id="leer" n="4" titulo="Leer los tags con el escáner" img={{ src: 't-leer', alt: 'Zona de lectura con el escáner R6 conectado, lista para leer', cap: 'Escáner conectado, listo para leer.' }}>
+      <Sec id="leer" n="4" titulo="Leer los tags con el escáner" img={{ src: 't-leer', alt: 'Zona de lectura con el escáner RFID conectado, lista para leer', cap: 'Escáner conectado, listo para leer.' }}>
         <ol className="ay-pasos">
           <li>Con el escáner conectado, la zona de lectura dice <b>Apretá el gatillo del escáner</b>.</li>
           <li>Apuntá a las piezas y <b>apretá el gatillo una vez</b>: empieza a leer. Mientras lee, la zona dice <b>Leyendo…</b> y cuántos tags lleva. El escáner lee varios tags a la vez y a distancia.</li>

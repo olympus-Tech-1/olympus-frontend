@@ -218,7 +218,7 @@ class LectorR6 {
     }
     try {
       const server = await device.gatt.connect();
-      const svc = await server.getPrimaryService(NUS).catch(() => { throw new Error('Ese equipo no es un escáner Chainway (no tiene el servicio de datos). Elegí el escáner R6 de la lista.'); });
+      const svc = await server.getPrimaryService(NUS).catch(() => { throw new Error('Ese equipo no es un escáner RFID compatible (no tiene el servicio de datos). Elegí el escáner RFID de la lista.'); });
       this.rx = await svc.getCharacteristic(RX);
       const tx = await svc.getCharacteristic(TX);
       tx.removeEventListener('characteristicvaluechanged', this._aviso);
