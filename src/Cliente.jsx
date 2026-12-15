@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Building2, Smartphone, ChevronRight, Radio, X, Wifi, WifiOff, RefreshCw,
+  Building2, Smartphone, ChevronRight, ChevronDown, Boxes, Radio, X, Wifi, WifiOff, RefreshCw,
   ScanLine, ClipboardList, CheckCircle2, Plus, Trash2, Loader2, History, ExternalLink, Save, Search, FileDown, MapPin,
 } from 'lucide-react';
 import { cargarXlsx } from './xlsx.js';
@@ -10,6 +10,7 @@ import { Band, Pill, CertRow, BotonInforme, Spinner, ErrorNote, daysLabel, daysF
 import { saveBundle, loadBundle, bundleAt, getQueue, saveQueue, useOnline, agoLabel } from './offline.js';
 import Destinos, { MandarADestino } from './Destinos.jsx';
 import { CapturaPistola, normEpc } from './Pistola.jsx';
+import { armarLista } from './equipos.js';
 import { hayBluetooth } from './r6.js';
 
 // "Pozo LCa-123 · Loma Campana" (destino de la pieza, como viene en el paquete del cliente)
@@ -43,6 +44,7 @@ export default function Cliente({ toast, vista = null }) {
   const [fEstado, setFEstado] = useState('all');
   const [fIbm, setFIbm] = useState('all');
   const [fDest, setFDest] = useState('all'); // all | sin | nombre del destino
+  const [abiertos, setAbiertos] = useState(() => new Set()); // equipos desplegados en la lista
   const [tab, setTab] = useState('activos');
   useAtrasNivel(() => { if (tab !== 'activos') { setTab('activos'); return true; } return false; }); // "Atrás" vuelve a Mis activos
   const [rev, setRev] = useState(0); // al cambiar destinos se vuelven a bajar los datos
@@ -88,7 +90,7 @@ export default function Cliente({ toast, vista = null }) {
   const destinos = [...new Set(assets.map((a) => a.destino).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'es'));
   const fD = fDest === 'all' || fDest === 'sin' || destinos.includes(fDest) ? fDest : 'all'; // si el destino se borró o cambió de nombre
   const qn = q.trim().toLowerCase();
-  const filtered = assets.filter((a) => {
+  const coincide = (a) => {
     if (fEstado !== 'all' && a.status !== fEstado) return false;
     if (fIbm !== 'all' && String(a.ibm || '') !== fIbm) return false;
     if (fD === 'sin' ? !!a.destino : fD !== 'all' && a.destino !== fD) return false;
@@ -99,7 +101,28 @@ export default function Cliente({ toast, vista = null }) {
       if (!inText) return false;
     }
     return true;
-  });
+  };
+  // Equipos: una fila por equipo (lleva el tag) que se despliega con sus piezas; las piezas sueltas, como siempre
+  const hayFiltro = fEstado !== 'all' || fIbm !== 'all' || fD !== 'all' || !!qn;
+  const filas = armarLista(assets, coincide, hayFiltro);
+  const totalFilas = armarLista(assets, () => true, false);
+  const nEquipos = totalFilas.filter((f) => f.tipo === 'equipo').length;
+  const alternar = (id) => setAbiertos((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const filaPieza = (a, dentro) => (
+    <button key={a.id} className={'cli-row' + (dentro ? ' cli-pieza-eq' : '')} onClick={() => setModalAsset(a)}>
+      <Band status={a.status} h={dentro ? 34 : 42} />
+      <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+        <div style={{ font: '600 13px "IBM Plex Sans"', color: 'var(--t-F3F1EC)' }}>{a.name}</div>
+        <div style={{ font: '400 11px "IBM Plex Sans"', color: 'var(--t-8A97A2)', marginTop: 2 }}>{a.code}{a.ibm && !dentro ? ` · IBM ${a.ibm}` : ''} · {a.certificates.length} {a.certificates.length === 1 ? 'inspección' : 'inspecciones'}</div>
+        {a.destino && !dentro && <div className="cli-dest"><MapPin size={11} /> {a.destino}</div>}
+      </div>
+      <div style={{ textAlign: 'right' }}>
+        <Pill status={a.status} />
+        <div style={{ font: '400 11px "IBM Plex Mono", monospace', color: 'var(--t-8A97A2)', marginTop: 4 }}>{a.status === 'no_apto' ? 'no habilitada' : daysLabel(a.next_expiry)}</div>
+      </div>
+      <ChevronRight size={16} color="var(--t-5C6874)" />
+    </button>
+  );
   const EST = [['all', 'Todos'], ['certified', 'Vigentes'], ['due', 'Por vencer'], ['overdue', 'Vencidos'],
     ...(summary.noApto ? [['no_apto', 'No aptos']] : [])];
 
@@ -168,26 +191,38 @@ export default function Cliente({ toast, vista = null }) {
         )}
 
         <div style={{ padding: '0 16px 8px', font: '500 11.5px "IBM Plex Mono", monospace', color: 'var(--t-6E6C69)' }}>
-          {filtered.length} de {assets.length} · datos {agoLabel(updatedAt)}
+          {filas.length} de {totalFilas.length}{nEquipos ? ` · ${nEquipos} ${nEquipos === 1 ? 'equipo' : 'equipos'}` : ''} · datos {agoLabel(updatedAt)}
         </div>
 
         <div>
-          {filtered.map((a) => (
-            <button key={a.id} className="cli-row" onClick={() => setModalAsset(a)}>
-              <Band status={a.status} h={42} />
-              <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <div style={{ font: '600 13px "IBM Plex Sans"', color: 'var(--t-F3F1EC)' }}>{a.name}</div>
-                <div style={{ font: '400 11px "IBM Plex Sans"', color: 'var(--t-8A97A2)', marginTop: 2 }}>{a.code}{a.ibm ? ` · IBM ${a.ibm}` : ''} · {a.certificates.length} {a.certificates.length === 1 ? 'inspección' : 'inspecciones'}</div>
-                {a.destino && <div className="cli-dest"><MapPin size={11} /> {a.destino}</div>}
+          {filas.map((f) => {
+            if (f.tipo === 'pieza') return filaPieza(f.a, false);
+            const abierto = f.abierto || abiertos.has(f.a.id);
+            return (
+              <div key={'eq' + f.a.id} className={'cli-eq' + (abierto ? ' on' : '')}>
+                <button className="cli-row" onClick={() => alternar(f.a.id)} aria-expanded={abierto}>
+                  <Band status={f.status} h={42} />
+                  <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                    <div style={{ font: '600 13px "IBM Plex Sans"', color: 'var(--t-F3F1EC)', display: 'flex', alignItems: 'center', gap: 6 }}><Boxes size={14} color="var(--t-D9B44A)" style={{ flex: 'none' }} /> {f.a.name}</div>
+                    <div style={{ font: '400 11px "IBM Plex Sans"', color: 'var(--t-8A97A2)', marginTop: 2 }}>Equipo {f.a.code}{f.a.ibm ? ` · IBM ${f.a.ibm}` : ''} · {f.piezas.length} {f.piezas.length === 1 ? 'pieza' : 'piezas'}{f.visibles.length < f.piezas.length ? ` (${f.visibles.length} con el filtro)` : ''}</div>
+                    {f.a.destino && <div className="cli-dest"><MapPin size={11} /> {f.a.destino}</div>}
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <Pill status={f.status} />
+                    <div style={{ font: '400 11px "IBM Plex Mono", monospace', color: 'var(--t-8A97A2)', marginTop: 4 }}>{f.status === 'no_apto' ? 'con piezas no aptas' : daysLabel(f.next_expiry)}</div>
+                  </div>
+                  {abierto ? <ChevronDown size={16} color="var(--t-D9B44A)" /> : <ChevronRight size={16} color="var(--t-5C6874)" />}
+                </button>
+                {abierto && (
+                  <div className="cli-eq-piezas">
+                    <button className="cli-eq-ficha" onClick={() => setModalAsset(f.a)}>Ver ficha e informe del equipo <ChevronRight size={13} /></button>
+                    {f.visibles.map((p) => filaPieza(p, true))}
+                  </div>
+                )}
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <Pill status={a.status} />
-                <div style={{ font: '400 11px "IBM Plex Mono", monospace', color: 'var(--t-8A97A2)', marginTop: 4 }}>{a.status === 'no_apto' ? 'no habilitada' : daysLabel(a.next_expiry)}</div>
-              </div>
-              <ChevronRight size={16} color="var(--t-5C6874)" />
-            </button>
-          ))}
-          {filtered.length === 0 && (
+            );
+          })}
+          {filas.length === 0 && (
             <div style={{ padding: '28px 16px', textAlign: 'center', font: '500 13px "IBM Plex Sans"', color: 'var(--t-6E6C69)' }}>
               No hay activos que coincidan con el filtro.
             </div>

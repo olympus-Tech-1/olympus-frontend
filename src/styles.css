@@ -994,3 +994,9 @@ a.axt-btn { text-decoration: none; }
 .ambiente-pruebas body { padding-top: 26px; }
 /* Los encabezados fijos quedan debajo de la franja en vez de taparse */
 .ambiente-pruebas .axt-chrome, .ambiente-pruebas .ay-top { top: 26px; }
+
+/* Vista cliente: equipo desplegable con sus piezas */
+.cli-eq.on { background: var(--s-141416); }
+.cli-eq-piezas { border-bottom: 1px solid var(--b-1C1820); padding-bottom: 4px; }
+.cli-eq-piezas .cli-row { padding-left: 38px; border-bottom-style: dashed; }
+.cli-eq-ficha { display: flex; align-items: center; gap: 4px; margin: 6px 0 4px 38px; padding: 0; border: none; background: none; cursor: pointer; font: 600 12px "IBM Plex Sans"; color: var(--t-E7C15A); }
