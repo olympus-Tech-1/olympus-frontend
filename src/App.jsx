@@ -37,11 +37,11 @@ function vistaGuardada() {
 function Logo() {
   return (
     <div className="logo" style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-      {/* Isotipo de Olympus: tres columnas, la del medio naranja (docs/marca). Las de los costados toman el color del texto (día/noche). */}
+      {/* Isotipo de Olympus: tres columnas. En la app la del medio va dorada, como la interfaz (en la web es naranja); las de los costados toman el color del texto (día/noche). */}
       <svg className="logo-svg" width="36" height="36" viewBox="0 0 64 64" aria-hidden style={{ flex: 'none', color: 'var(--t-F3F1EC)' }}>
         <rect x="9" y="9" width="46" height="6" rx="1.5" fill="currentColor" />
         <rect x="16" y="19" width="6" height="27" rx="1" fill="currentColor" />
-        <rect x="29" y="19" width="6" height="27" rx="1" fill="#D2763A" />
+        <rect x="29" y="19" width="6" height="27" rx="1" style={{ fill: 'var(--t-E7C15A)' }} />
         <rect x="42" y="19" width="6" height="27" rx="1" fill="currentColor" />
         <rect x="7" y="50" width="50" height="6" rx="1.5" fill="currentColor" />
       </svg>
