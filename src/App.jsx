@@ -290,7 +290,7 @@ function Login({ side, aviso, onBack, onSwitch, onLogin, onAyuda }) {
             {otroLado && (
               <button type="button" className="axt-btn small" style={{ display: 'flex', marginTop: 8 }}
                 onClick={() => { onSwitch(otroLado); setErr(null); setOtroLado(null); }}>
-                Entrar por {({ cliente: 'Cliente', operador: 'Operador', admin: 'Administración' })[otroLado] || 'ese acceso'}
+                Entrar por {({ cliente: 'Cliente', operador: 'Empresa certificadora', admin: 'Administración' })[otroLado] || 'ese acceso'}
               </button>
             )}
           </div>
