@@ -3,21 +3,18 @@ import { BotonTema } from './tema.jsx';
 
 const DOORS = [
   {
-    id: 'cliente', n: '01', t: 'Cliente', s: 'Halliburton · SPI',
+    id: 'cliente', n: '01', t: 'Cliente', s: 'Empresas clientes',
     d: 'Consultá tus activos, vencimientos e informes. Armá relevamientos en campo.',
-    items: ['Mis activos', 'Relevamientos', 'Informes BM'],
+    items: ['Mis activos', 'Relevamientos', 'Informes'],
   },
   {
     id: 'operador', n: '02', t: 'Operador', s: 'Precintos · Trazabilidad',
     d: 'Carga de la Hoja 2, grabado y colocación de tags, entradas con escáner RFID.',
     items: ['Precintos: cargar, grabar y colocar', 'Trazabilidad: entradas y salidas'],
   },
-  {
-    id: 'admin', n: '03', t: 'Administración', s: 'Olympus',
-    d: 'Empresas, IBMs, usuarios y permisos de toda la plataforma.',
-    items: ['Empresas e IBMs', 'Usuarios y permisos', 'Supervisión general'],
-  },
 ];
+// Administración no tiene tarjeta: es solo para Olympus y se entra con /?admin
+// (App.jsx abre directo ese ingreso), así un cliente no la elige por error.
 
 export const SIDE_NAME = { cliente: 'Lado cliente', operador: 'Lado operador', admin: 'Administración' };
 

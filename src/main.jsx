@@ -12,4 +12,17 @@ registerSW({
   onRegisteredSW(_url, reg) { if (reg) setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000); },
 });
 
-createRoot(document.getElementById('root')).render(<App />);
+// Ambiente de pruebas (VITE_AMBIENTE=pruebas en Render): franja fija para que nadie lo confunda
+// con producción. En producción la variable no está y no se muestra nada.
+const PRUEBAS = import.meta.env.VITE_AMBIENTE === 'pruebas';
+if (PRUEBAS) {
+  document.title = 'PRUEBAS · ' + document.title;
+  document.documentElement.classList.add('ambiente-pruebas');
+}
+const Franja = () => (
+  <div className="franja-pruebas" role="status">
+    AMBIENTE DE PRUEBAS · no usar tags reales
+  </div>
+);
+
+createRoot(document.getElementById('root')).render(PRUEBAS ? <><Franja /><App /></> : <App />);

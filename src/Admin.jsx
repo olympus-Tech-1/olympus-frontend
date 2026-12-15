@@ -492,9 +492,10 @@ function worst(certs) {
 /* ============ Importación masiva por Excel ============ */
 const TPL_HEADERS = ['cliente', 'ibm', 'informe', 'sector', 'item', 'descripcion', 'nro_serie', 'resultado', 'presion', 'vencimiento', 'precinto', 'link_informe_bm'];
 const TPL_ROWS = [
-  ['Halliburton', '195', '2182', 'TSS/MPD', 1, 'CODO 2" Fig 1502 MH (CURVO) 90°', '482337', 'APTO', '15 KPSI', '06/2027', '482337 - 15 KPSI - EXP 0627 - IBM 195 - 2182', ''],
-  ['Halliburton', '195', '2182', 'TSS/MPD', 9, 'VÁLVULA TAPÓN 2" Fig 1502 x 1.75"', 'B4573438-04', 'NO APTO', '15 KPSI', '06/2027', 'N/A', ''],
-  ['Halliburton', '195', '2182', 'TSS/MPD', 11, 'CONEXIÓN 2" FIG 1502 x 4" Fig 602 HH', 'BMBS10760', 'APTO', '5 KPSI', '06/2027', 'BMBS10760 - 5 KPSI - EXP 0627 - IBM 195 - 2182', ''],
+  // Datos inventados: la plantilla la baja cualquiera y este repo es público, no poner clientes ni series reales
+  ['Empresa Demo', '101', '0001', 'TSS/MPD', 1, 'CODO 2" Fig 1502 MH (CURVO) 90°', 'DEMO-1001', 'APTO', '15 KPSI', '06/2027', 'DEMO-1001 - 15 KPSI - EXP 0627 - IBM 101 - 0001', ''],
+  ['Empresa Demo', '101', '0001', 'TSS/MPD', 9, 'VÁLVULA TAPÓN 2" Fig 1502 x 1.75"', 'DEMO-1009', 'NO APTO', '15 KPSI', '06/2027', 'N/A', ''],
+  ['Empresa Demo', '101', '0001', 'TSS/MPD', 11, 'CONEXIÓN 2" FIG 1502 x 4" Fig 602 HH', 'DEMO-1011', 'APTO', '5 KPSI', '06/2027', 'DEMO-1011 - 5 KPSI - EXP 0627 - IBM 101 - 0001', ''],
 ];
 
 async function downloadTemplate() {

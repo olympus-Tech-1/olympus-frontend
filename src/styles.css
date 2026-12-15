@@ -222,7 +222,7 @@ body { margin: 0; background: var(--s-0A0A0B); }
 .pt-steel { background: var(--grad-acero); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .pt-gold { letter-spacing: .22em; background: var(--grad-oro); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .pt-lead { font: 400 15px/1.6 "IBM Plex Sans"; color: var(--t-A9A7A2); max-width: 540px; margin: 0; }
-.pt-doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.pt-doors { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .pt-door { position: relative; display: flex; flex-direction: column; text-align: left; min-height: 330px; padding: 24px 22px 20px; border-radius: 14px; border: 1px solid var(--b-26262B); background: linear-gradient(180deg, var(--s-141416), var(--s-0F0F11)); color: var(--t-F3F1EC); cursor: pointer; transition: border-color .15s, transform .15s; font: inherit; }
 .pt-door::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 14px 14px 0 0; background: linear-gradient(90deg, var(--s-E7C15A), var(--s-C79A3B)); opacity: 0; transition: .15s; }
 .pt-door:hover { border-color: var(--b-8A7233); transform: translateY(-3px); }
@@ -983,3 +983,14 @@ a.axt-btn { text-decoration: none; }
 .cli-esc-tit > span { display: inline-flex; align-items: center; gap: 6px; }
 .cli-esc-varias { margin-top: 10px; }
 .cli-esc-varias-t { font: 500 12px "IBM Plex Sans"; color: var(--t-8A97A2); margin-bottom: 4px; }
+
+/* Ambiente de pruebas: franja fija arriba (ver main.jsx) */
+.franja-pruebas {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  background: repeating-linear-gradient(45deg, #D2763A 0 14px, #A3511F 14px 28px);
+  color: #fff; font: 600 12px/1.2 system-ui, sans-serif; letter-spacing: .04em;
+  text-align: center; padding: 6px 8px; pointer-events: none;
+}
+.ambiente-pruebas body { padding-top: 26px; }
+/* Los encabezados fijos quedan debajo de la franja en vez de taparse */
+.ambiente-pruebas .axt-chrome, .ambiente-pruebas .ay-top { top: 26px; }
