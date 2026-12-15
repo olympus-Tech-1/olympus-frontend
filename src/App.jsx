@@ -37,17 +37,13 @@ function vistaGuardada() {
 function Logo() {
   return (
     <div className="logo" style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-      <svg className="logo-svg" width="36" height="36" viewBox="0 0 44 44" aria-hidden style={{ flex: 'none' }}>
-        <defs>
-          <linearGradient id="olymGold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#F6E29A" />
-            <stop offset="0.5" stopColor="#E7C15A" />
-            <stop offset="1" stopColor="#B98F32" />
-          </linearGradient>
-        </defs>
-        <circle cx="22" cy="22" r="20.4" fill="#0C0C0D" stroke="url(#olymGold)" strokeWidth="1.8" />
-        <path d="M24.6 8.5 L13.8 23.6 L20.5 23.6 L18.6 35 L30.8 18.4 L23.4 18.4 Z" fill="url(#olymGold)" />
-        <path d="M15 36.6 H29" stroke="url(#olymGold)" strokeWidth="1.6" strokeLinecap="round" />
+      {/* Isotipo de Olympus: tres columnas. En la app la del medio va dorada, como la interfaz (en la web es naranja); las de los costados toman el color del texto (día/noche). */}
+      <svg className="logo-svg" width="36" height="36" viewBox="0 0 64 64" aria-hidden style={{ flex: 'none', color: 'var(--t-F3F1EC)' }}>
+        <rect x="9" y="9" width="46" height="6" rx="1.5" fill="currentColor" />
+        <rect x="16" y="19" width="6" height="27" rx="1" fill="currentColor" />
+        <rect x="29" y="19" width="6" height="27" rx="1" style={{ fill: 'var(--t-E7C15A)' }} />
+        <rect x="42" y="19" width="6" height="27" rx="1" fill="currentColor" />
+        <rect x="7" y="50" width="50" height="6" rx="1.5" fill="currentColor" />
       </svg>
       <div style={{ lineHeight: 1 }}>
         <div className="logo-txt" style={{ font: '700 18px "Oswald", sans-serif', letterSpacing: '.14em', whiteSpace: 'nowrap' }}>
