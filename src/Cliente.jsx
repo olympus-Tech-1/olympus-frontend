@@ -638,7 +638,7 @@ function CertModal({ asset, online, onClose, toast }) {
           <div style={{ font: '600 11px "IBM Plex Mono", monospace', color: 'var(--t-7A8792)', letterSpacing: '.5px', margin: '16px 0 4px' }}>CERTIFICADOS</div>
           <div>
             {asset.certificates.map((c, i) => (
-              <CertRow key={c.id || i} c={c} serie={asset.code} last={i === asset.certificates.length - 1} destacado={asset.type === 'Equipo' && c.vigente} />
+              <CertRow key={c.id || i} c={c} serie={asset.type === 'Equipo' || asset.equipo_id ? undefined : asset.code} last={i === asset.certificates.length - 1} destacado={asset.type === 'Equipo' && c.vigente} />
             ))}
             {asset.certificates.length === 0 && <div style={{ font: '500 13px "IBM Plex Sans"', color: 'var(--t-7A8792)' }}>Sin certificados.</div>}
           </div>
