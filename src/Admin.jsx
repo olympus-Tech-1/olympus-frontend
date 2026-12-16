@@ -256,7 +256,7 @@ function AssetDrawer({ id, onClose, toast, onChanged }) {
               <div>
                 {data.certificates.map((c, i) => (
                   <div key={c.id || i}>
-                    <CertRow c={c} last={i === data.certificates.length - 1 && editCert !== c.id} />
+                    <CertRow c={c} serie={data.code} last={i === data.certificates.length - 1 && editCert !== c.id} />
                     <div className="cor-acciones">
                       <button className="axt-btn small" onClick={() => setEditCert(editCert === c.id ? null : c.id)}><Pencil size={12} /> Corregir</button>
                     </div>
