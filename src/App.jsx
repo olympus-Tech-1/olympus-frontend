@@ -470,7 +470,7 @@ function PiezaInfo({ data }) {
       <div style={{ font: '600 11px "IBM Plex Mono", monospace', color: 'var(--t-7A8792)', letterSpacing: '.5px', margin: '16px 0 4px' }}>{data.componentes?.length ? 'INSPECCIÓN DEL EQUIPO' : 'CERTIFICADOS'}</div>
       {data.certificates.length ? (
         <div>
-          {data.certificates.map((c, i) => <CertRow key={c.id || i} c={c} serie={a.code} last={i === data.certificates.length - 1} destacado={data.componentes?.length > 0 && c.vigente} />)}
+          {data.certificates.map((c, i) => <CertRow key={c.id || i} c={c} serie={data.componentes?.length || a.equipo_id ? undefined : a.code} last={i === data.certificates.length - 1} destacado={data.componentes?.length > 0 && c.vigente} />)}
         </div>
       ) : (
         <div style={{ font: '400 12.5px "IBM Plex Sans"', color: 'var(--t-8B98A5)', padding: '8px 0' }}>Sin inspecciones registradas.</div>
