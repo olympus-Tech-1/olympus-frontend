@@ -219,27 +219,28 @@ const VisorInforme = React.lazy(() => import('./VisorInforme.jsx'));
 
 // El visor va directo al <body>: si queda adentro de la ficha (.phone, con transform), "position: fixed"
 // lo encierra en esa ventanita de 360 px y en PC el PDF se ve chico y pixelado.
-function VerInforme({ numero, ibm, onClose }) {
+function VerInforme({ numero, ibm, serie, onClose }) {
   return createPortal(
     <React.Suspense fallback={<div className="vi"><div className="vi-estado"><Spinner /></div></div>}>
-      <VisorInforme numero={numero} ibm={ibm} onClose={onClose} />
+      <VisorInforme numero={numero} ibm={ibm} serie={serie} onClose={onClose} />
     </React.Suspense>,
     document.body,
   );
 }
 
 // Botón "Informe" suelto (listas): abre el PDF subido a Olympus en el visor
-export function BotonInforme({ doc }) {
+export function BotonInforme({ doc, serie }) {
   const [ver, setVer] = React.useState(false);
   return (
     <>
       <button className="axt-btn small" onClick={() => setVer(true)}><FileText size={12} /> Informe</button>
-      {ver && <VerInforme numero={doc.numero} ibm={doc.ibm} onClose={() => setVer(false)} />}
+      {ver && <VerInforme numero={doc.numero} ibm={doc.ibm} serie={serie} onClose={() => setVer(false)} />}
     </>
   );
 }
 
-export function CertRow({ c, last, onDownload, destacado }) {
+// serie: Nº de serie de la pieza, para abrir el informe en su hoja
+export function CertRow({ c, last, onDownload, destacado, serie }) {
   const [verInforme, setVerInforme] = React.useState(false);
   const conDoc = !c.pdf_url && c.informe_doc;
   const isInsp = !!(c.resultado || c.precinto || c.cert_type === 'Inspección');
@@ -278,7 +279,7 @@ export function CertRow({ c, last, onDownload, destacado }) {
           {c.status === 'anterior' ? 'reemplazada' : c.status === 'no_apto' ? 'no habilitada' : daysLabel(c.expires_date)}
         </div>
       </div>
-      {verInforme && <VerInforme numero={c.informe_doc.numero} ibm={c.informe_doc.ibm} onClose={() => setVerInforme(false)} />}
+      {verInforme && <VerInforme numero={c.informe_doc.numero} ibm={c.informe_doc.ibm} serie={serie} onClose={() => setVerInforme(false)} />}
     </div>
   );
 }
