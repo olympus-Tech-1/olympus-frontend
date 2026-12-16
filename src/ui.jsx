@@ -239,7 +239,8 @@ export function BotonInforme({ doc, serie }) {
   );
 }
 
-// serie: Nº de serie de la pieza, para abrir el informe en su hoja
+// serie: Nº de serie de la pieza, para abrir el informe en su hoja. A los equipos (muchas piezas con
+// un solo tag) y a sus piezas no se les pasa: su informe se lee desde el principio.
 export function CertRow({ c, last, onDownload, destacado, serie }) {
   const [verInforme, setVerInforme] = React.useState(false);
   const conDoc = !c.pdf_url && c.informe_doc;
